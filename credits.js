@@ -91,80 +91,199 @@ export function formatCredits(source, cols = FALLBACK_COLUMNS) {
  * Types `lines` into `feed`, one character at a time.  Each line is its own element; when a new one starts,
  * the feed is restarted with the class "moving" (the stylesheet slides the paper up one line).
  */
-export function createTypewriter({ doc, feed, lines, sfx = silentSfx, setTimeoutFn = (f, ms) => setTimeout(f, ms),
-  clearTimeoutFn = (id) => clearTimeout(id), timing = TYPING, onDone = () => {}, keep = 60 }) {
-  let index = 0, typed = 0, timer = null, current = null, stopSound = null, finished = false;
 
-  const schedule = (fn, ms) => { timer = setTimeoutFn(fn, ms); };
-  const cancel = () => { if (timer !== null) clearTimeoutFn(timer); timer = null; };
+export function createTypewriter({
+  doc,
+  feed,
+  lines,
+  sfx = silentSfx,
+  setTimeoutFn = (f, ms) => setTimeout(f, ms),
+  clearTimeoutFn = (id) => clearTimeout(id),
+  timing = TYPING,
+  onDone = () => {},
+  keep = 60,
+}) {
+  let index = 0;
+  let typed = 0;
+  let timer = null;
+  let current = null;
+  let stopSound = null;
+  let finished = false;
+  let stopped = false;
+
+  function cancelTimer() {
+    if (timer !== null) {
+      clearTimeoutFn(timer);
+      timer = null;
+    }
+  }
+
+  function schedule(fn, ms) {
+    cancelTimer();
+    timer = setTimeoutFn(() => {
+      timer = null;
+      if (!stopped && !finished) fn();
+    }, ms);
+  }
+
+  function stopTypingSound() {
+    if (stopSound) {
+      stopSound();
+      stopSound = null;
+    }
+  }
 
   function paperUp() {
     feed.className = "tw-feed";
-    void feed.offsetHeight;                              // restart the animation (a real browser only)
+    void feed.offsetHeight;
     feed.className = "tw-feed moving";
   }
 
   function addLine() {
     if (current) current.className = "tw-line";
-    current = h(doc, "div", { class: "tw-line active" });
+
+    current = h(doc, "div", {
+      class: "tw-line active",
+    });
+
     feed.appendChild(current);
-    while (feed.children.length > keep) feed.removeChild(feed.firstChild);
+
+    while (feed.children.length > keep) {
+      feed.removeChild(feed.firstChild);
+    }
+
     paperUp();
     return current;
   }
 
+  function done() {
+    cancelTimer();
+    finished = true;
+
+    if (current) current.className = "tw-line";
+
+    onDone();
+  }
+
   function beginLine() {
-    if (index >= lines.length) { done(); return; }
+    if (index >= lines.length) {
+      done();
+      return;
+    }
+
     const text = lines[index];
+
     addLine();
     typed = 0;
-    if (!text) { schedule(endLine, timing.blankMs); return; }
-    stopSound = sfx.playFor("typewriter_types", text.length * timing.charMs, timing.fadeMs);
+
+    if (!text) {
+      endLine();
+      return;
+    }
+
+    stopSound = sfx.playFor(
+      "typewriter_types",
+      text.length * timing.charMs,
+      timing.fadeMs
+    );
+
     schedule(typeChar, timing.charMs);
   }
 
   function typeChar() {
     const text = lines[index];
+
     typed += 1;
     current.textContent = text.slice(0, typed);
-    if (typed < text.length) schedule(typeChar, timing.charMs);
-    else endLine();
+
+    if (typed < text.length) {
+      schedule(typeChar, timing.charMs);
+    } else {
+      endLine();
+    }
   }
 
   function endLine() {
-    if (index < lines.length - 1) {
-      sfx.play("carriage_returns");
-    }
     index += 1;
-    schedule(beginLine, timing.returnMs);
-  }  }
 
-  function done() {
-    finished = true;
-    if (current) current.className = "tw-line";
-    onDone();
+    if (index >= lines.length) {
+      done();
+      return;
+    }
+
+    // One carriage return, regardless of whether the next line is blank.
+    sfx.play("carriage_returns");
+
+    // Blank lines occupy paper space but do not introduce another delay
+    // or another carriage-return sound.
+    while (index < lines.length && lines[index] === "") {
+      addLine();
+      index += 1;
+    }
+
+    if (index >= lines.length) {
+      done();
+      return;
+    }
+
+    schedule(beginLine, timing.returnMs);
+  }
+
+  function clearPaper() {
+    while (feed.firstChild) {
+      feed.removeChild(feed.firstChild);
+    }
+    current = null;
+    feed.className = "tw-feed";
   }
 
   return {
-    start() { cancel(); index = 0; finished = false; current = null; while (feed.firstChild) feed.removeChild(feed.firstChild); schedule(beginLine, timing.startMs); },
-    /** Show all of it at once. */
+    start() {
+      cancelTimer();
+      stopTypingSound();
+
+      index = 0;
+      typed = 0;
+      finished = false;
+      stopped = false;
+
+      clearPaper();
+      schedule(beginLine, timing.startMs);
+    },
+
     skip() {
-      cancel();
-      if (stopSound) stopSound();
-      if (finished) return;
-      if (current && index < lines.length) current.textContent = lines[index];
-      for (let i = current ? index + 1 : index; i < lines.length; i += 1) {
-        addLine();
-        current.textContent = lines[i];
+      if (finished || stopped) return;
+
+      cancelTimer();
+      stopTypingSound();
+
+      if (current && index < lines.length) {
+        current.textContent = lines[index];
       }
+
+      index += current && index < lines.length ? 0 : 0;
+
+      // Display every remaining line.
+      while (index < lines.length) {
+        const line = addLine();
+        line.textContent = lines[index];
+        index += 1;
+      }
+
       feed.className = "tw-feed";
-      index = lines.length;
       done();
     },
-    stop() { cancel(); if (stopSound) stopSound(); },
+
+    stop() {
+      cancelTimer();
+      stopTypingSound();
+      stopped = true;
+    },
+
     isDone: () => finished,
   };
 }
+
 
 // -- the page ------------------------------------------------------------------------------------------------------
 async function loadCredits() {
