@@ -199,7 +199,7 @@ export const SETTINGS_LABELS = {
   mode: "Mode",
   manySeconds: "Seconds per round",
   manyKind: "Spiel mit",
-  crazy: pick("Krassmode (Wörter werden platzen und punktlos werden, wenn sie von viele genutzt werden)",
+  crazy: "Krassmode (Wörter werden platzen und punktlos werden, wenn sie von viele genutzt werden)",
   rounds: "Runde",
   maxPlayers: "Max players",
   difficultyMin: "Liste mit Schweirigkeiten von",
