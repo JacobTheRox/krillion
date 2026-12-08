@@ -21,7 +21,7 @@ import { h } from "./ui.js";
 
 /** How fast the typewriter goes (milliseconds). */
 export const TYPING = {
-  charMs: 45,        // per character: the typing rate
+  charMs: 60,        // per character: the typing rate
   returnMs: 450,     // from the end of a line until the next one starts (the carriage and the paper move)
   blankMs: 300,      // a blank line
   startMs: 900,      // before the first line
@@ -132,7 +132,7 @@ export function createTypewriter({ doc, feed, lines, sfx = silentSfx, setTimeout
   }
 
   function endLine() {
-    sfx.play("carriage_returns");                         // the carriage goes back ...
+    if not (blank) sfx.play("carriage_returns");          // the carriage goes back ...
     index += 1;
     schedule(beginLine, timing.returnMs);                 // ... and the next line starts after the paper has moved
   }
