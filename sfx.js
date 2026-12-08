@@ -18,7 +18,7 @@
 export const SFX_FOLDER = "sfx/";
 export const SFX_NAMES = ["bubble_1", "bubble_2", "bubble_3", "button_click", "winner_tadaa", "typewriter_types", "carriage_returns"];
 
-const VOLUMES = { button_click: 0.5, typewriter_types: 0.7, carriage_returns: 0.8 };
+const VOLUMES = { button_click: 0.5, typewriter_types: 3.0, carriage_returns: 2.0 };
 
 /**
  * @param {object} o
