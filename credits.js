@@ -132,12 +132,12 @@ export function createTypewriter({ doc, feed, lines, sfx = silentSfx, setTimeout
   }
 
   function endLine() {
-    if (out.length && out[out.length - 1] !== "") {
-      sfx.play("carriage_returns");       
-    } // the carriage goes back ...
+    if (index < lines.length - 1) {
+      sfx.play("carriage_returns");
+    }
     index += 1;
-    schedule(beginLine, timing.returnMs);                 // ... and the next line starts after the paper has moved
-  }
+    schedule(beginLine, timing.returnMs);
+  }  }
 
   function done() {
     finished = true;
