@@ -21,7 +21,7 @@ import { h } from "./ui.js";
 
 /** How fast the typewriter goes (milliseconds). */
 export const TYPING = {
-  charMs: 60,        // per character: the typing rate
+  charMs: 80,        // per character: the typing rate
   returnMs: 450,     // from the end of a line until the next one starts (the carriage and the paper move)
   blankMs: 300,      // a blank line
   startMs: 900,      // before the first line
