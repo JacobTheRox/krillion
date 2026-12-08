@@ -202,7 +202,7 @@ export const SETTINGS_LABELS = {
   crazy: "Krassmode (Wörter werden platzen und punktlos werden, wenn sie von viele genutzt werden)",
   rounds: "Runde",
   maxPlayers: "Max players",
-  difficultyMin: "Liste mit Schweirigkeiten von",
+  difficultyMin: "Liste mit Schwierigkeiten von",
   difficultyMax: "bis zu",
   promptSeconds: "Sekunde pro Hinweis",
   turnSeconds: "Sekunde pro Spielzug",
@@ -210,6 +210,6 @@ export const SETTINGS_LABELS = {
   endSeconds: "Zeitbeschränkung (Sekunde)",
   endDepth: "Tiefenschwelle (Meter)",
   maxSeconds: "Sicherheitsbeschränkung (Sekunde)",
-  strictness: "Rechtsschreiben",
+  strictness: "Rechtschreibung",
   alternatorOnlyEligible: "Heiße Kartoffel: nur Liste, die als fertig kennzeichnet werden",
 };
